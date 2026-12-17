@@ -149,3 +149,6 @@ examples/*.png
 # Unnecessery txts
 run_results.txt
 
+# logs
+.6551836
+
