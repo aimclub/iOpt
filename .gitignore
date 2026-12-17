@@ -145,3 +145,7 @@ examples/**/*.jpg
 examples/**/*.png
 examples/*.jpg
 examples/*.png
+
+# Unnecessery txts
+run_results.txt
+
