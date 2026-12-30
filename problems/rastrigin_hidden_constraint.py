@@ -7,7 +7,7 @@ import math
 
 
 class RastriginHiddenConstraint(Problem):
-    """
+    r"""
     The Rastrigin function with hidden constraints is given by the formula:
        :math:`f(y)=(\sum_{i=1}^{N}[x_{i}^{2}-10*cos(2\pi x_{i})])`,
        where :math:`x\in [-2.2, 1.8], N` – dimensionality of the problem.

@@ -51,7 +51,7 @@ class SearchDataItem(Trial):
         self.creation_time = 0
 
     def get_x(self) -> np.double:
-        """
+        r"""
         Obtain the right point of the search interval where :math:`x\in[0, 1]`
 
         :return: Value of the right point of the interval.

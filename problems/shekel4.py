@@ -7,7 +7,7 @@ import problems.Shekel4.shekel4_generation as shekelGen
 
 
 class Shekel4(Problem):
-    """
+    r"""
     The Scheckel function is a multivariate, multimodal, continuous, deterministic function, given by the formula:
        :math:`f(x) = \sum_{i=1}^{m}(c_{i}+\sum_{j=1}^{n}(x-a_{i})^{2})^{-1}`,
        where :math:`m` – number of maxima of the function,

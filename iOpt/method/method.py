@@ -45,6 +45,7 @@ class Method:
         self.recalcR: bool = True
         self.recalcM: bool = True
         self.iterations_count: int = 0
+        self.non_computable_iterations_count: int = 0
         self.best: SearchDataItem = None
 
         self.parameters = parameters

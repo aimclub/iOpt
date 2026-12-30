@@ -6,10 +6,9 @@
 [![ITMO](https://github.com/ITMO-NSS-team/open-source-ops/blob/master/badges/ITMO_badge_flat.svg)](https://en.itmo.ru/en/)
 
 [![License: BSD 3-Clause](https://img.shields.io/badge/License-BSD%203--Clause-green)](LICENSE)
-[![python: 3.9](https://img.shields.io/badge/python-3.9-44cc12?style=flat-square&logo=python)](https://www.python.org/downloads/release/python-390/)
-[![python: 3.8](https://img.shields.io/badge/python-3.8-44cc12?style=flat-square&logo=python)](https://www.python.org/downloads/release/python-380/)
+[![python: 3.8 | 3.9 | 3.11 | 3.12 | 3.14](https://img.shields.io/badge/python-3.8%20%7C%203.9%20%7C%203.11%20%7C%203.12%20%7C%203.14-44cc12?style=flat-square&logo=python)](#python-versions)
 [![docs: ](https://readthedocs.org/projects/ebonite/badge/?style=flat-square)](https://iopt.readthedocs.io/ru/latest/)
-[![build:](https://github.com/UNN-ITMM-Software/iOpt/actions/workflows/python-app.yml/badge.svg)](https://github.com/UNN-ITMM-Software/iOpt/actions)
+[![build:](https://github.com/aimclub/iOpt/actions/workflows/python-app.yml/badge.svg)](https://github.com/aimclub/iOpt/actions)
 [![rus:](https://img.shields.io/badge/lang-ru-yellow.svg)](README_ru.md)
 
 
@@ -27,7 +26,18 @@ iOpt is an open source framework for automatic selection of parameter values bot
 
 # **Installation**
 
+<a id="python-versions"></a>
+## Supported Python versions
 
+| Python | Status | Purpose |
+|---|---|---|
+| **3.14** | supported, **recommended** | standalone work with iOpt (the latest Python release) |
+| 3.12, 3.11 | supported | compatibility with other [aimclub](https://github.com/aimclub) products |
+| 3.9, 3.8 | supported | compatibility with other [aimclub](https://github.com/aimclub) products |
+
+All of these versions are checked in CI on every push. NumPy 2.x is installed on Python 3.9 and newer; on Python 3.8 NumPy 1.24 (the last release for 3.8) is installed automatically.
+
+Some examples depend on third-party packages that do not support every Python version, see [Examples that require a specific Python version](#examples-python-versions).
 
 ## Automatic installation
 
@@ -47,7 +57,7 @@ cd iOpt
 pip install virtualenv
 virtualenv ioptenv
 source ioptenv/bin/activate
-python setup.py install
+pip install .
 ```
 
 ### On Windows:
@@ -197,6 +207,30 @@ if __name__ == "__main__":
 
 ```
 
+
+<a id="examples-python-versions"></a>
+## Examples that require a specific Python version or extra packages
+
+The iOpt core and most examples work on every supported Python version (3.8, 3.9, 3.11, 3.12, 3.14). The examples below depend on third-party packages that are not installed with iOpt:
+
+| Example | Python | Extra packages | Note |
+|---|---|---|---|
+| [jahs_bench_example.py](examples/jahs_bench_example.py), [jahs_bench2_example.py](examples/jahs_bench2_example.py) | **3.8 only** | `jahs-bench` | `jahs-bench` supports Python < 3.11 and requires `scikit-learn<1.1`, `pandas<1.4`, `xgboost<1.6`, which are built for NumPy 1.x; iOpt uses NumPy 1.x only on Python 3.8. The benchmark downloads its surrogate models on the first run |
+| [Machine_learning/NeuralNetwork/Segmentation](examples/Machine_learning/NeuralNetwork/Segmentation) | any supported | `torch`, `lightning`, `tqdm`, `requests` | |
+| [Machine_learning/XGBoostRegression](examples/Machine_learning/XGBoostRegression) | any supported | `xgboost` | long-running |
+| [Genetic_algorithm](examples/Genetic_algorithm) | any supported | `scikit-opt` | long-running |
+| [Example_2D_SVC_Industrial.py](examples/Machine_learning/SVC/_2D/Example_2D_SVC_Industrial.py), [Example_SVC_Float_Discrete.py](examples/Machine_learning/SVC/_2D/Example_SVC_Float_Discrete.py), [Machine_learning/SVC/_3D](examples/Machine_learning/SVC/_3D) | any supported | | long-running (tens of minutes) |
+| [Example_SVC_2D_Transformators_State.py](examples/Machine_learning/SVC/_2D/Example_SVC_2D_Transformators_State.py), [Example_SVC_2D_MCO_Transformators_State.py](examples/Machine_learning/SVC/_2D/Example_SVC_2D_MCO_Transformators_State.py) | any supported | | runs 12 parallel processes, needs several GB of RAM |
+| [dash_example.py](examples/dash_example.py) | any supported | `dash-daq` | starts a Dash web server and runs until it is stopped |
+| [benchmarks](benchmarks) | any supported | see [benchmarks/requirements.txt](benchmarks/requirements.txt) | |
+
+To run all tests and examples and get a summary of errors by category:
+
+```
+python test/run_all_tests_and_examples.py
+```
+
+The time limit per script is 2000 seconds by default; it can be changed with the `IOPT_RUN_TIMEOUT` environment variable (in seconds).
 
 # **Project Structure**
 

@@ -8,7 +8,7 @@ import math
 
 
 class Hill(Problem):
-    """
+    r"""
     The Hill function is a multimodal, continuous, deterministic function, given by the formula:
        :math:`f(x)=a_{0}+\sum_{i=1}^{m}(a_{i}sin(2i\pi x)+b_{i}cos(2i\pi x))`,
        where :math:`m` is the number of maxima of the function,

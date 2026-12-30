@@ -41,7 +41,7 @@ The easiest way to install the framework:
 
 .. code-block:: 
 
-    python setup.py install
+    pip install .
 
 
 - To run examples from the **examples** folder

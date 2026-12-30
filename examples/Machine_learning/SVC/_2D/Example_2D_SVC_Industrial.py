@@ -11,7 +11,8 @@ import pandas as pd
 
 from pathlib import Path
 
-from sklearn.preprocessing import LabelEncoder
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import LabelEncoder, StandardScaler
 
 def get_SCANIA_dataset():
     script_dir = Path(__file__).resolve().parent
@@ -27,7 +28,11 @@ def get_SCANIA_dataset():
     le = LabelEncoder()
     y = le.fit_transform(y_raw).astype(np.double)
     X = np.array(X, dtype=np.double)
-    
+    # В датасете есть пропуски ("na"), а SVC не работает с NaN: заполняем их медианой столбца
+    X = SimpleImputer(strategy="median").fit_transform(X)
+    # Признаки имеют сильно различающиеся масштабы (до ~1e9): без нормировки SVC практически не сходится
+    X = StandardScaler().fit_transform(X)
+
     return shuffle(X, y, random_state=42)
 
 

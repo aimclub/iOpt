@@ -17,7 +17,7 @@ import csv
 def factory_dataset():
     x = []
     y = []
-    with open(r"../Datasets/transformator_state.csv") as rrrr_file:
+    with open(r"Datasets/transformator_state.csv") as rrrr_file:
         file_reader = csv.reader(rrrr_file, delimiter=",")
         for row in file_reader:
             x_row = []

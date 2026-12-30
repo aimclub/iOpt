@@ -44,7 +44,7 @@ class TestEvolvent(unittest.TestCase):
 
     def test_fileGetInverseImage(self):
 
-        with open('test/evolventTestData/evolventGetInverseImage.txt') as file:
+        with open(Path(__file__).resolve().parent / 'evolventTestData' / 'evolventGetInverseImage.txt') as file:
             for line in file:
                 # читаем строку N = ; m =
                 (Nstr, mstr) = line.split(';')
@@ -76,7 +76,7 @@ class TestEvolvent(unittest.TestCase):
 
     def test_fileGetImage(self):
 
-        with open('test/evolventTestData/evolventGetImage.txt') as file:
+        with open(Path(__file__).resolve().parent / 'evolventTestData' / 'evolventGetImage.txt') as file:
             for line in file:
                 # читаем строку N = ; m =
                 (Nstr, mstr) = line.split(';')

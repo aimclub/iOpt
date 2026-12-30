@@ -3,7 +3,7 @@ from setuptools import setup, find_packages
 from pathlib import Path
 from typing import List
 
-with open("README.md") as file:
+with open("README.md", encoding="utf-8") as file:
     read_me_description = file.read()
 
 
@@ -28,11 +28,16 @@ setup(
    long_description=read_me_description,
    long_description_content_type="text/markdown",
    url="https://github.com/aimclub/iOpt",
-   python_requires='>=3.9',
+   python_requires='>=3.8',
    packages=find_packages(exclude=["*test*", "examples", "benchmarks"]),
    install_requires=_get_requirements('requirements.txt'),
    classifiers=[
+        "Programming Language :: Python :: 3",
+        "Programming Language :: Python :: 3.8",
         "Programming Language :: Python :: 3.9",
+        "Programming Language :: Python :: 3.11",
+        "Programming Language :: Python :: 3.12",
+        "Programming Language :: Python :: 3.14",
 #       "License :: OSI Approved :: BSD License",
         "Operating System :: OS Independent",
     ],
