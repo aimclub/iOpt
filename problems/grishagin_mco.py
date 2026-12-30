@@ -7,7 +7,7 @@ from problems.grishagin_function.grishagin_function import GrishaginFunction
 
 
 class Grishagin_mco(Problem):
-    """
+    r"""
     Функция Гришагина задана формулой:
        :math:`f(y) = \{ (\sum_{i=1}^{7}\sum_{i=1}^{7} A_{ij}a_{ij}(x)+B_{ij}b_{ij}(x))^{2}+`
        :math:`+(\sum_{i=1}^{7}\sum_{i=1}^{7} C_{ij}a_{ij}(x)+D_{ij}b_{ij}(x))^{2}\}`,

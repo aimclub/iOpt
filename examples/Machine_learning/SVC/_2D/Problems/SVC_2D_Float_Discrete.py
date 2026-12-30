@@ -1,3 +1,4 @@
+from __future__ import annotations
 import numpy as np
 from iOpt.trial import Point
 from iOpt.trial import FunctionValue

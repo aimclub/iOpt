@@ -3,24 +3,28 @@
 """
 
 import os
+import signal
 import sys
 import subprocess
+import tempfile
 import time
 import re
 from pathlib import Path
 from datetime import datetime
 from collections import defaultdict
 
-IOPT_ROOT = Path(__file__).parent.parent
+# resolve(): in Python 3.8 __file__ of the main script may be a relative path
+IOPT_ROOT = Path(__file__).resolve().parent.parent
 
 SCAN_DIRS = [
     IOPT_ROOT / "test",
     IOPT_ROOT / "examples",
 ]
 
-LOG_FILE = Path(__file__).parent / "run_results.txt"
+LOG_FILE = IOPT_ROOT / "test" / "run_results.txt"
 
-TIMEOUT = 2000
+# Таймаут на один скрипт в секундах, можно задать переменной окружения IOPT_RUN_TIMEOUT
+TIMEOUT = int(os.environ.get("IOPT_RUN_TIMEOUT", "2000"))
 
 
 # ============================================================================
@@ -139,32 +143,63 @@ def run_script(script_path, cwd):
     env["PYTHONIOENCODING"] = "utf-8"
     env["PYTHONPATH"] = str(IOPT_ROOT) + os.pathsep + env.get("PYTHONPATH", "")
 
+    # Вывод пишется во временные файлы, а не в pipe: если скрипт породил дочерние
+    # процессы (например, сервер Dash с перезагрузчиком), они держат pipe открытым,
+    # и чтение вывода после таймаута зависает навсегда.
     try:
-        result = subprocess.run(
-            [sys.executable, str(script_path)],
-            cwd=str(cwd),
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=TIMEOUT,
-            encoding="utf-8",
-            errors="replace",
-        )
+        with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+            proc = subprocess.Popen(
+                [sys.executable, str(script_path)],
+                cwd=str(cwd),
+                env=env,
+                stdout=out,
+                stderr=err,
+                start_new_session=(os.name != "nt"),
+            )
+            try:
+                returncode = proc.wait(timeout=TIMEOUT)
+            except subprocess.TimeoutExpired:
+                _kill_process_tree(proc)
+                return "ERROR", f"TIMEOUT: скрипт выполнялся дольше {TIMEOUT} секунд"
 
-        if result.returncode == 0:
-            return "OK", result.stdout + "\n" + result.stderr
+            stdout = _read_output(out)
+            stderr = _read_output(err)
+
+        if returncode == 0:
+            return "OK", stdout + "\n" + stderr
         else:
             return "ERROR", (
-                f"Return code: {result.returncode}\n"
-                f"--- STDOUT ---\n{result.stdout}\n"
-                f"--- STDERR ---\n{result.stderr}"
+                f"Return code: {returncode}\n"
+                f"--- STDOUT ---\n{stdout}\n"
+                f"--- STDERR ---\n{stderr}"
             )
-
-    except subprocess.TimeoutExpired:
-        return "ERROR", f"TIMEOUT: скрипт выполнялся дольше {TIMEOUT} секунд"
 
     except Exception as e:
         return "ERROR", f"EXCEPTION при запуске: {e}"
+
+
+def _read_output(file):
+    file.seek(0)
+    return file.read().decode("utf-8", errors="replace")
+
+
+def _kill_process_tree(proc):
+    """Завершает процесс вместе со всеми его дочерними процессами."""
+    try:
+        if os.name == "nt":
+            subprocess.run(
+                ["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        else:
+            os.killpg(proc.pid, signal.SIGKILL)
+    except (OSError, ProcessLookupError):
+        pass
+    try:
+        proc.wait(timeout=30)
+    except subprocess.TimeoutExpired:
+        proc.kill()
 
 
 # ============================================================================

@@ -1,3 +1,4 @@
+from __future__ import annotations
 import multiprocess as mp
 
 from iOpt.method.icriterion_evaluate_method import ICriterionEvaluateMethod

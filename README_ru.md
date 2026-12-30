@@ -6,10 +6,9 @@
 [![ITMO](https://github.com/ITMO-NSS-team/open-source-ops/blob/master/badges/ITMO_badge_flat_rus.svg)](https://en.itmo.ru/en/)
 
 [![License: BSD 3-Clause](https://img.shields.io/badge/License-BSD%203--Clause-green)](LICENSE)
-[![python: 3.9](https://img.shields.io/badge/python-3.9-44cc12?style=flat-square&logo=python)](https://www.python.org/downloads/release/python-390/)
-[![python: 3.8](https://img.shields.io/badge/python-3.8-44cc12?style=flat-square&logo=python)](https://www.python.org/downloads/release/python-380/)
+[![python: 3.8 | 3.9 | 3.11 | 3.12 | 3.14](https://img.shields.io/badge/python-3.8%20%7C%203.9%20%7C%203.11%20%7C%203.12%20%7C%203.14-44cc12?style=flat-square&logo=python)](#python-versions)
 [![docs: ](https://readthedocs.org/projects/ebonite/badge/?style=flat-square)](https://iopt.readthedocs.io/ru/latest/)
-[![build:](https://github.com/UNN-ITMM-Software/iOpt/actions/workflows/python-app.yml/badge.svg)](https://github.com/aimclub/iOpt/actions)
+[![build:](https://github.com/aimclub/iOpt/actions/workflows/python-app.yml/badge.svg)](https://github.com/aimclub/iOpt/actions)
 [![eng:](https://img.shields.io/badge/lang-en-red.svg)](README.md)
 
 
@@ -28,21 +27,40 @@ iOpt - фреймворк с открытым исходным кодом для
 
 # **Установка и настройка**
 
+<a id="python-versions"></a>
+## Поддерживаемые версии Python
+
+| Python | Статус | Назначение |
+|---|---|---|
+| **3.14** | поддерживается, **рекомендуется** | самостоятельная работа с iOpt (последняя версия Python) |
+| 3.12, 3.11 | поддерживается | совместимость с другими продуктами [aimclub](https://github.com/aimclub) |
+| 3.9, 3.8 | поддерживается | совместимость с другими продуктами [aimclub](https://github.com/aimclub) |
+
+Все эти версии проверяются в CI при каждом push. На Python 3.9 и новее устанавливается NumPy 2.x; на Python 3.8 автоматически устанавливается NumPy 1.24 (последний выпуск для 3.8).
+
+Часть примеров зависит от сторонних пакетов, которые поддерживают не все версии Python, см. [Примеры, требующие определённой версии Python](#examples-python-versions).
+
+## Автоматическая установка
+
+```
+pip install iOpt
+```
+
 ## В unix-подобных системах:
 
 ```
-git clone https://github.com/UNN-ITMM-Software/iOpt
+git clone https://github.com/aimclub/iOpt
 cd iOpt
 pip install virtualenv
 virtualenv ioptenv
 source ioptenv/bin/activate
-python setup.py install
+pip install .
 ```
 
 ## В ОС Windows:
 
 ```
-git clone https://github.com/UNN-ITMM-Software/iOpt
+git clone https://github.com/aimclub/iOpt
 cd iOpt
 pip install virtualenv
 virtualenv ioptenv
@@ -130,6 +148,30 @@ if __name__ == "__main__":
  solver_info = solver.solve()
 
 ```
+
+<a id="examples-python-versions"></a>
+## Примеры, требующие определённой версии Python или дополнительных пакетов
+
+Ядро iOpt и большинство примеров работают на всех поддерживаемых версиях Python (3.8, 3.9, 3.11, 3.12, 3.14). Перечисленные ниже примеры зависят от сторонних пакетов, которые не устанавливаются вместе с iOpt:
+
+| Пример | Python | Дополнительные пакеты | Примечание |
+|---|---|---|---|
+| [jahs_bench_example.py](examples/jahs_bench_example.py), [jahs_bench2_example.py](examples/jahs_bench2_example.py) | **только 3.8** | `jahs-bench` | `jahs-bench` поддерживает Python < 3.11 и требует `scikit-learn<1.1`, `pandas<1.4`, `xgboost<1.6`, собранные под NumPy 1.x; iOpt использует NumPy 1.x только на Python 3.8. При первом запуске бенчмарк скачивает модели-суррогаты |
+| [Machine_learning/NeuralNetwork/Segmentation](examples/Machine_learning/NeuralNetwork/Segmentation) | любая поддерживаемая | `torch`, `lightning`, `tqdm`, `requests` | |
+| [Machine_learning/XGBoostRegression](examples/Machine_learning/XGBoostRegression) | любая поддерживаемая | `xgboost` | выполняются долго |
+| [Genetic_algorithm](examples/Genetic_algorithm) | любая поддерживаемая | `scikit-opt` | выполняются долго |
+| [Example_2D_SVC_Industrial.py](examples/Machine_learning/SVC/_2D/Example_2D_SVC_Industrial.py), [Example_SVC_Float_Discrete.py](examples/Machine_learning/SVC/_2D/Example_SVC_Float_Discrete.py), [Machine_learning/SVC/_3D](examples/Machine_learning/SVC/_3D) | любая поддерживаемая | | выполняются долго (десятки минут) |
+| [Example_SVC_2D_Transformators_State.py](examples/Machine_learning/SVC/_2D/Example_SVC_2D_Transformators_State.py), [Example_SVC_2D_MCO_Transformators_State.py](examples/Machine_learning/SVC/_2D/Example_SVC_2D_MCO_Transformators_State.py) | любая поддерживаемая | | запускают 12 параллельных процессов, нужно несколько ГБ ОЗУ |
+| [dash_example.py](examples/dash_example.py) | любая поддерживаемая | `dash-daq` | запускает веб-сервер Dash и работает до остановки |
+| [benchmarks](benchmarks) | любая поддерживаемая | см. [benchmarks/requirements.txt](benchmarks/requirements.txt) | |
+
+Запуск всех тестов и примеров со сводкой ошибок по категориям:
+
+```
+python test/run_all_tests_and_examples.py
+```
+
+Ограничение времени на один скрипт по умолчанию — 2000 секунд; его можно изменить переменной окружения `IOPT_RUN_TIMEOUT` (в секундах).
 
 # **Структура проекта**
 

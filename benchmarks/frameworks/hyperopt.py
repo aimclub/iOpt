@@ -1,3 +1,4 @@
+from __future__ import annotations
 import hyperopt
 import numpy as np
 
